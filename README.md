@@ -1,0 +1,30 @@
+# 🧠 Network Switching in Psychosis Project
+
+Hello, this repo will store the codes needed to reproduce most of the analysis in the paper "Heart Rate Moderation of Network Switching–Cognition Relationships Is Not Preserved in Psychosis"
+
+## ⭐ Highlights
+This repo provideds codes that will:
+
+- generate figures in the manuscript and compute all the analysis done in the manuscript
+
+## 📎 How to navigate this repo??
+This repo was designed with one folder
+1. codes: to see the code that derives the figures and analysis go here
+
+## 🧭 Software used in this project
+
+- Rstudio was used to conduct statistical analysis and visualizations
+
+## ❗External codes needed
+Codes to derive network time series and switching are in my previous github located in ["net_switching_arousal"](https://github.com/krogge-obando/net_switching_across_arousal/tree/main)
+Tools to derive network switching is also available in my older github.
+
+## 💻 Code info
+
+We provide one code that does all the analysis and figures
+
+- **Analysis_Visulizations.R** - code that gets data ready and conducts all analysis in the manuscript and figures.
+
+## ❓ Have Questions
+
+For additional information about the project of how to use the code feel free to reach me at kim.kundert.obando@gmail.com
