@@ -6,9 +6,9 @@
 library(stringr)
 library(zip)
 
-folder_path<- "/Users/roggeokk/Desktop/Projects/Net-flex-psychosis/raw/BAIS/physio_raw"
+folder_path<- "/physio_raw"
 
-out_folder<- "/Users/roggeokk/Desktop/Projects/Net-flex-psychosis/raw/BAIS/physio_renamed"
+out_folder<- "/physio_renamed"
 
 #making out_folder if it does not exist
 if(!dir.exists(out_folder)) dir.create(out_folder)
@@ -54,12 +54,12 @@ for (zf in zf_files) {
   
 }
 
-write.csv(subject_ID_csv, file=file.path("/Users/roggeokk/Desktop/Projects/Net-flex-psychosis/raw/BAIS/","BAIS_subject_ID_list.csv"))
+write.csv(subject_ID_csv, file=file.path("BAIS_subject_ID_list.csv"))
 
-df<-read.csv("/Users/roggeokk/Desktop/Projects/Net-flex-psychosis/raw/BAIS/BAIS_subject_ID_list.csv")
+df<-read.csv("BAIS_subject_ID_list.csv")
 
 df_rest1<-subset(df,df$scan =="rest1")
 
-write.csv(df_rest1, file=file.path("/Users/roggeokk/Desktop/Projects/Net-flex-psychosis/raw/BAIS/","BAIS_subject_ID_rest1_list.csv"))
+write.csv(df_rest1, file=file.path("BAIS_subject_ID_rest1_list.csv"))
 
 
