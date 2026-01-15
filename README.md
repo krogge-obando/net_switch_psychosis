@@ -1,6 +1,6 @@
 # 🧠 Network Switching in Psychosis Project
 
-Hello, this repo will store the codes needed to reproduce most of the analysis in the paper "Heart Rate Moderation of Network Switching–Cognition Relationships Is Not Preserved in Psychosis"
+Hello, this repo will store the codes needed to reproduce the analysis in the paper, "Heart Rate Moderation of Network Switching–Cognition Relationships Is Not Preserved in Psychosis"
 
 ## ⭐ Highlights
 This repo provideds codes that will:
