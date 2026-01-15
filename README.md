@@ -8,7 +8,7 @@ This repo provideds codes that will:
 - generate figures in the manuscript and compute all the analysis done in the manuscript
 
 ## 📎 How to navigate this repo??
-This repo was designed with one folder
+This repo was designed with these folders
 1. codes: to see the code that derives the figures and analysis go here
 2. vu_prepocess_physio- these codes are used to preprocess the physio data and were gathered with co-author Haateff Pourmotabbed
 
