@@ -10,7 +10,7 @@ This repo provideds codes that will:
 ## 📎 How to navigate this repo??
 This repo was designed with these folders
 1. codes: to see the code that derives the figures and analysis go here
-2. vu_prepocess_physio- these codes are used to preprocess the physio data and were gathered with co-author Haateff Pourmotabbed
+2. vu_prepocess_physio: these codes are used to preprocess the physio data and were gathered with co-author Haateff Pourmotabbed
 
 ## 🧭 Software used in this project
 
