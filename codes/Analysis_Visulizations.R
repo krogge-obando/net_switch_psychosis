@@ -4,9 +4,22 @@
 
 library(dplyr)
 library(tidyverse)
+library(lmerTest)
+library(dplyr)
+library(patchwork)
+library(FDRestimation)
 
+#add paths to datasets to BAIS and HW_TMS datasets
 df_bais<-read.csv("BAIS_check_qa_fin_11_18_25_recheck.csv")
 df_bais_sr<-read.csv("BAIS_net_sr_results.csv")
+df_age<-read.csv("BAISStudy-Inclusionenrollmentr_DATA_2025-11-11_2048_FIN.csv")
+df_bais_demo<-read.csv("BAISStudy-DemographicImagingSu_DATA_fin.csv")
+bais_beh<-read.csv("BAISStudy-CognitiveClinicalAnd_DATA_2025-11-05_1544.csv")
+
+hw_tms_beh<-read.csv("K23_Behavioral_Kim.csv")
+df_hw_tms_fin<-read.csv("HW_TMS_net_sr_hrv_qa_master_11_18_25.csv")
+
+# Prepare both datasets
 df_bais_fin<-left_join(df_bais,df_bais_sr,by="scan_ID")
 
 df_bais_fin <- df_bais_fin %>% filter(final_QA=="good")
@@ -15,12 +28,9 @@ table(df_bais_fin$group)
 
 df_bais_fin$group <- factor(df_bais_fin$group, levels=c(3,2), labels = c("HC","PSY"))
 
-df_bais_demo<-read.csv("BAISStudy-DemographicImagingSu_DATA_fin.csv")
-
 df_bais_demo<- df_bais_demo %>% filter(participant_id !=1)
 
 df_bais_demo$sex_at_birth___0
-
 
 df_bais_demo <- df_bais_demo %>%
   mutate(
@@ -41,10 +51,11 @@ df_bais_demo <- df_bais_demo %>%
   )
 
 df_bais_demo$cpz_total
+
 bais_demo_select<-select(df_bais_demo,c("id","gender_num","cpz_total"))
 
 colnames(bais_demo_select)<-c("sub_ID","gender","cpz_total")
-df_age<-read.csv("BAISStudy-Inclusionenrollmentr_DATA_2025-11-11_2048_FIN.csv")
+
 df_age<-select(df_age,c("sub_ID","age"))
 
 bais_demo_fin<-left_join(bais_demo_select,df_age,by="sub_ID")
@@ -52,13 +63,8 @@ bais_demo_fin<-left_join(bais_demo_select,df_age,by="sub_ID")
 bais_demo_fin<- bais_demo_fin %>%
   mutate(cpz_total = ifelse(is.na(cpz_total) | cpz_total == "", 0, cpz_total))
 
-df_hw_tms_fin<-read.csv("HW_TMS_net_sr_hrv_qa_master_11_18_25.csv")
-
 df_hw_tms_fin$group <- factor(df_hw_tms_fin$group, levels=c(1,2), labels = c("HC","PSY"))
 
-hw_tms_beh<-read.csv("K23_Behavioral_Kim.csv")
-
-hw_tms_beh$
 
 hw_tms_demo_selected<-select(hw_tms_beh,c("subid","demog_age","demog_gender","cpz_equivalent"))
 
@@ -102,12 +108,13 @@ table(df_fin$group, df_fin$gender)
 tapply(df_fin$age, df_fin$group, mean, na.rm = TRUE)
 tapply(df_fin$age, df_fin$group, sd, na.rm = TRUE)
 
+#Compare HRV
 
-
-#compare hrv
+#derive log hrv_rmssd and log hrv_sdnn but we only do hr_log for the mediation tests
 
 df_fin$hrv_rmssd_log<-log(df_fin$hrv_rmssd)
 df_fin$hrv_sdnn_log<-log(df_fin$hrv_sdnn)
+df_fin$hr_log<-log(df_fin$hrv_win)
 
 hrv_vars<-c("hrv_win","hrv_rmssd_log","hrv_sdnn_log")
 # Function to run t-test and extract key info
@@ -126,8 +133,6 @@ run_ttest <- function(var) {
 # Apply function to all HRV variables
 ttest_results <- do.call(rbind, lapply(hrv_vars, run_ttest))
 
-library(FDRestimation)
-
 p_val<-c(ttest_results$p.value,ttest_results$p.value)
 
 p_val<-ttest_results$p_value
@@ -143,7 +148,9 @@ p_val_fdr<-as.data.frame(t(p_val_fdr))
 
 colnames(p_val_fdr)<-c("Adj-pval")
 
+#This is the final output of HRV results across group
 hrv_ttest_results<-cbind(ttest_results,p_val_fdr)
+
 
 #Figure 1 in manuscript
 
@@ -165,15 +172,12 @@ p1c<-ggplot(df_fin,aes(x=group, y=hrv_sdnn_log, color=group))+geom_boxplot()+
 p1a <- p1a + theme(legend.position = "none")
 p1b <- p1b + theme(legend.position = "none")
 
-library(patchwork)
-
 (p1a | p1b | p1c) +
   plot_annotation(tag_levels = "a")
 
 
 #compare sr of ddmn, asal, vdmn across group
 
-###IS SR different across groups?
 p2a<-ggplot(df_fin,aes(x=group, y=ddmn, color=group))+geom_boxplot()+
   geom_jitter(width=0.2, size=3, alpha=0.8)+
   scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
@@ -205,8 +209,6 @@ run_ttest <- function(var) {
 
 ttest_results <- do.call(rbind, lapply(vars, run_ttest))
 
-library(FDRestimation)
-
 p_val<-ttest_results$p_value
 p_adj<-p.fdr(p_val)
 
@@ -220,34 +222,22 @@ p_val_fdr<-as.data.frame(t(p_val_fdr))
 
 colnames(p_val_fdr)<-c("Adj-pval")
 
+#Switching rate statistical results across groups
 sr_ttest_results<-cbind(ttest_results,p_val_fdr)
 
-#What about whole brain switching rate?
+#Deriving global switching
 
 df_fin$global_sr <- rowMeans(df_fin[, c("asal", "psal", "ddmn","vdmn","lcen","rcen","aud","basg","hvis","lang","prec","pvis","sens","vis_s")], na.rm = TRUE)
-
 
 p2d<-ggplot(df_fin,aes(x=group, y=global_sr, color=group))+geom_boxplot()+
   geom_jitter(width=0.2, size=3, alpha=0.8)+
   scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
   labs(x="Group", y="Global Switching Rate")+theme_bw(base_size=20)
 
+#global switching across group statistical test
 t.test(df_fin$global_sr~df_fin$group)
 
-### Make figure 2 top
-
-p2a <- p2a + theme(legend.position = "none")
-p2b <- p2b + theme(legend.position = "none")
-p2c <- p2c + theme(legend.position = "none")
-
-(p2a | p2b | p2c | p2d ) +
-  plot_annotation(tag_levels = "a")
-
-
 df_fin$hr_log<-log(df_fin$hrv_win)
-
-library(lmerTest)
-library(dplyr)
 
 # Fit models
 ddmn_hr   <- lmer(ddmn ~ hrv_win * group + age + gender + cpz_total + (1 | sub_ID), data = df_fin)
@@ -274,6 +264,7 @@ interaction_results <- bind_rows(
   extract_interaction(global_hr, "Global")
 )
 
+# Statistical results of the interaction test after fdr corrections
 interaction_results
 
 p2c2<-ggplot(df_fin, aes(x=hrv_win, y=asal, color=group))+geom_point(size=3, alpha=0.8)+
@@ -296,7 +287,7 @@ p2a2<-ggplot(df_fin, aes(x=hrv_win, y=ddmn, color=group))+geom_point(size=3, alp
   scale_color_manual(values = c("PSY" = "red3", "HC" = "grey40")) +
   theme_bw(base_size = 20)
 
-#Figure 2
+#Figure 2 in manuscript
 p2a2 <- p2a2 + theme(legend.position = "none")
 p2b2 <- p2b2 + theme(legend.position = "none")
 p2c2 <- p2c2 + theme(legend.position = "none")
@@ -306,22 +297,16 @@ p2c2 <- p2c2 + theme(legend.position = "none")
   plot_annotation(tag_levels = "a")
 
 
-
-##Test if it is an inverted U
-
 #Group difference in cognitive performance
 
-bais_beh<-read.csv("BAISStudy-CognitiveClinicalAnd_DATA_2025-11-05_1544.csv")
+#Prep the dataframes
 
 bais_beh$cpt_2digit_dprime
 bais_beh_selected<-select(bais_beh,c("ppg_id","cpt_2digit_dprime","cpt_3digit_dprime","cpt_4digit_dprime"))
 
 colnames(bais_beh_selected)<-c("sub_ID","CPT_2","CPT_3","CPT_4")
 
-
-
 df_bais_sr_cog_fin <- left_join(df_bais_fin_select,bais_beh_selected, by="sub_ID")
-
 
 df_bais_sr_cog_fin$global_sr <- rowMeans(df_bais_sr_cog_fin[, c("asal", "psal", "ddmn","vdmn","lcen","rcen","aud","basg","hvis","lang","prec","pvis","sens","vis_s")], na.rm = TRUE)
 
@@ -335,6 +320,7 @@ table(df_bais_sr_cog_fin$group, df_bais_sr_cog_fin$gender)
 tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, mean, na.rm = TRUE)
 tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, sd, na.rm = TRUE)
 
+#Statistical test of behavior measure across group
 t.test(CPT_3 ~group, data=df_bais_sr_cog_fin)
 
 library(ggplot2)
@@ -366,6 +352,7 @@ summary(CPT_GSR)
 CPT_ASAL<-lm(CPT_3 ~asal*group+age+gender+cpz_total,data=df_bais_sr_cog_fin)
 summary(CPT_ASAL)
 
+#Making the plots
 p3b<-ggplot(df_bais_sr_cog_fin, aes(x=asal, y=CPT_3, color=group))+geom_point(size=3, alpha=0.8)+
   geom_smooth( method ="lm", se=TRUE)+labs(x="ASAL Switching", y="CPT 3 Score")+
   scale_color_manual(values = c("PSY" = "red3", "HC" = "grey40")) +
