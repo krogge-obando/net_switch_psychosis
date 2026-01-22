@@ -1,4 +1,4 @@
-#This code will compute the entire analysis for sr-psychosis
+#This code will compute the entire analysis for sr-psychosis manuscript
 
 #Author : Kim Kundert-Obando
 
@@ -8,6 +8,7 @@ library(lmerTest)
 library(dplyr)
 library(patchwork)
 library(FDRestimation)
+library(interactions)
 
 #add paths to datasets to BAIS and HW_TMS datasets
 df_bais<-read.csv("BAIS_check_qa_fin_11_18_25_recheck.csv")
@@ -102,12 +103,6 @@ df_fin %>%
   distinct(sub_ID, group) %>%
   count(group)
 
-table(df_fin$group)
-
-table(df_fin$group, df_fin$gender)
-tapply(df_fin$age, df_fin$group, mean, na.rm = TRUE)
-tapply(df_fin$age, df_fin$group, sd, na.rm = TRUE)
-
 #Compare HRV
 
 #derive log hrv_rmssd and log hrv_sdnn but we only do hr_log for the mediation tests
@@ -130,7 +125,7 @@ run_ttest <- function(var) {
   )
 }
 
-# Apply function to all HRV variables
+# Apply function to all HRV variables and FDR corrections
 ttest_results <- do.call(rbind, lapply(hrv_vars, run_ttest))
 
 p_val<-c(ttest_results$p.value,ttest_results$p.value)
@@ -148,7 +143,7 @@ p_val_fdr<-as.data.frame(t(p_val_fdr))
 
 colnames(p_val_fdr)<-c("Adj-pval")
 
-#This is the final output of HRV results across group
+#This is the final output of autonomic arousal results across group, analysis 1
 hrv_ttest_results<-cbind(ttest_results,p_val_fdr)
 
 
@@ -177,21 +172,6 @@ p1b <- p1b + theme(legend.position = "none")
 
 
 #compare sr of ddmn, asal, vdmn across group
-
-p2a<-ggplot(df_fin,aes(x=group, y=ddmn, color=group))+geom_boxplot()+
-  geom_jitter(width=0.2, size=3, alpha=0.8)+
-  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
-  labs(x="Group", y="DDMN Switching Rate")+theme_bw(base_size=20)
-
-p2b<-ggplot(df_fin,aes(x=group, y=vdmn, color=group))+geom_boxplot()+
-  geom_jitter(width=0.2, size=3, alpha=0.8)+
-  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
-  labs(x="Group", y="VDMN Switching Rate")+theme_bw(base_size=20)
-
-p2c<-ggplot(df_fin,aes(x=group, y=asal, color=group))+geom_boxplot()+
-  geom_jitter(width=0.2, size=3, alpha=0.8)+
-  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
-  labs(x="Group", y="ASAL Switching Rate")+theme_bw(base_size=20)
 
 vars<-c("ddmn","vdmn","asal")
 
@@ -222,11 +202,27 @@ p_val_fdr<-as.data.frame(t(p_val_fdr))
 
 colnames(p_val_fdr)<-c("Adj-pval")
 
-#Switching rate statistical results across groups
+#Switching rate statistical results across groups, analysis 2
 sr_ttest_results<-cbind(ttest_results,p_val_fdr)
 
-#Deriving global switching
+#Make Figures
 
+p2a<-ggplot(df_fin,aes(x=group, y=ddmn, color=group))+geom_boxplot()+
+  geom_jitter(width=0.2, size=3, alpha=0.8)+
+  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
+  labs(x="Group", y="DDMN Switching Rate")+theme_bw(base_size=20)
+
+p2b<-ggplot(df_fin,aes(x=group, y=vdmn, color=group))+geom_boxplot()+
+  geom_jitter(width=0.2, size=3, alpha=0.8)+
+  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
+  labs(x="Group", y="VDMN Switching Rate")+theme_bw(base_size=20)
+
+p2c<-ggplot(df_fin,aes(x=group, y=asal, color=group))+geom_boxplot()+
+  geom_jitter(width=0.2, size=3, alpha=0.8)+
+  scale_color_manual(values =c("HC"="grey40","PSY"="red3"))+
+  labs(x="Group", y="ASAL Switching Rate")+theme_bw(base_size=20)
+
+#Deriving global switching
 df_fin$global_sr <- rowMeans(df_fin[, c("asal", "psal", "ddmn","vdmn","lcen","rcen","aud","basg","hvis","lang","prec","pvis","sens","vis_s")], na.rm = TRUE)
 
 p2d<-ggplot(df_fin,aes(x=group, y=global_sr, color=group))+geom_boxplot()+
@@ -264,7 +260,7 @@ interaction_results <- bind_rows(
   extract_interaction(global_hr, "Global")
 )
 
-# Statistical results of the interaction test after fdr corrections
+# Statistical results of the interaction test after fdr corrections, analysis 4
 interaction_results
 
 p2c2<-ggplot(df_fin, aes(x=hrv_win, y=asal, color=group))+geom_point(size=3, alpha=0.8)+
@@ -301,7 +297,6 @@ p2c2 <- p2c2 + theme(legend.position = "none")
 
 #Prep the dataframes
 
-bais_beh$cpt_2digit_dprime
 bais_beh_selected<-select(bais_beh,c("ppg_id","cpt_2digit_dprime","cpt_3digit_dprime","cpt_4digit_dprime"))
 
 colnames(bais_beh_selected)<-c("sub_ID","CPT_2","CPT_3","CPT_4")
@@ -310,21 +305,13 @@ df_bais_sr_cog_fin <- left_join(df_bais_fin_select,bais_beh_selected, by="sub_ID
 
 df_bais_sr_cog_fin$global_sr <- rowMeans(df_bais_sr_cog_fin[, c("asal", "psal", "ddmn","vdmn","lcen","rcen","aud","basg","hvis","lang","prec","pvis","sens","vis_s")], na.rm = TRUE)
 
-df_bais_sr_cog_fin$CPT_2<-as.numeric(df_bais_sr_cog_fin$CPT_2)
+df_bais_sr_cog_fin$CPT_3<-as.numeric(df_bais_sr_cog_fin$CPT_3)
 
 df_bais_sr_cog_fin<-df_bais_sr_cog_fin %>% filter(final_QA == "good")
 
-table(df_bais_sr_cog_fin$group)
-
-table(df_bais_sr_cog_fin$group, df_bais_sr_cog_fin$gender)
-tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, mean, na.rm = TRUE)
-tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, sd, na.rm = TRUE)
 
 #Statistical test of behavior measure across group
 t.test(CPT_3 ~group, data=df_bais_sr_cog_fin)
-
-library(ggplot2)
-library(ggpubr)
 
 p3a<-ggplot(df_bais_sr_cog_fin, aes(x = group, y = CPT_3, color = group)) +
   geom_boxplot() +
@@ -342,7 +329,6 @@ p3a<-ggplot(df_bais_sr_cog_fin, aes(x = group, y = CPT_3, color = group)) +
   coord_cartesian(ylim = c(0, 8)) +
   theme_bw(base_size = 20) +
   theme(legend.position = "none")
-
 
 #Group comparison of cognitive behavior and switching
 
@@ -363,7 +349,6 @@ p3c<-ggplot(df_bais_sr_cog_fin, aes(x=global_sr, y=CPT_3, color=group))+geom_poi
   scale_color_manual(values = c("PSY" = "red3", "HC" = "grey40")) +
   theme_bw(base_size = 20)
 
-
 #Figure 3
 p3a <- p3a + theme(legend.position = "none")
 p3b <- p3b + theme(legend.position = "none")
@@ -372,6 +357,9 @@ p3b <- p3b + theme(legend.position = "none")
   plot_annotation(tag_levels = "a")
 
 ##Moderation HC vs PSY
+
+df_HC <- df_bais_sr_cog_fin %>% filter(group == "HC")
+
 df_bais_sr_cog_fin$hr_log<-log(df_bais_sr_cog_fin$hrv_win)
 
 moderation_model_1 <- lm(CPT_3 ~ asal * hr_log + age + gender, data = df_HC)
@@ -403,14 +391,17 @@ interaction_pvals <- sapply(moderation_models, function(m) {
 
 interaction_pvals_fdr <- p.adjust(interaction_pvals, method = "fdr")
 
-results <- data.frame(
+results_HC <- data.frame(
   model = paste0("moderation_model_", 1:2),
   interaction_pval = interaction_pvals,
   interaction_pval_fdr = interaction_pvals_fdr
 )
 
-#install.packages("interactions")
-library(interactions)
+results_PSY <- data.frame(
+  model = paste0("moderation_model_", 1:2,"_p"),
+  interaction_pval = interaction_pvals,
+  interaction_pval_fdr = interaction_pvals_fdr
+)
 
 p4a<-interact_plot(
   moderation_model_1,
@@ -506,7 +497,7 @@ interaction_df <- interaction_df |>
     )
   )
 
-#three-way interaction statistical test outputs
+#three-way interaction statistical test outputs, final analysis
 interaction_df
 
 
