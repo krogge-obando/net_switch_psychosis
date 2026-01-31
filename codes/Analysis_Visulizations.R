@@ -330,7 +330,29 @@ p3a<-ggplot(df_bais_sr_cog_fin, aes(x = group, y = CPT_3, color = group)) +
   theme_bw(base_size = 20) +
   theme(legend.position = "none")
 
+
 #Group comparison of cognitive behavior and switching
+
+df_hc<-subset(df_bais_sr_cog_fin,df_bais_sr_cog_fin$group=="HC")
+
+df_psy<-subset(df_bais_sr_cog_fin,df_bais_sr_cog_fin$group=="PSY")
+
+#Separate linear model testing
+
+CPT_GSR<-lm(CPT_3 ~global_sr+age+gender+cpz_total,data=df_hc)
+summary(CPT_GSR)
+
+CPT_ASAL<-lm(CPT_3 ~asal+age+gender+cpz_total,data=df_hc)
+summary(CPT_ASAL)
+
+
+CPT_GSR<-lm(CPT_3 ~global_sr+age+gender+cpz_total,data=df_psy)
+summary(CPT_GSR)
+
+CPT_ASAL<-lm(CPT_3 ~asal+age+gender+cpz_total,data=df_psy)
+summary(CPT_ASAL)
+
+#Testing for group interaction
 
 CPT_GSR<-lm(CPT_3 ~global_sr*group+age+gender+cpz_total,data=df_bais_sr_cog_fin)
 summary(CPT_GSR)
