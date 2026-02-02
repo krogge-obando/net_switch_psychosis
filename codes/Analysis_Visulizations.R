@@ -381,9 +381,9 @@ p3b <- p3b + theme(legend.position = "none")
 
 ##Moderation HC vs PSY
 
-df_HC <- df_bais_sr_cog_fin %>% filter(group == "HC")
-
 df_bais_sr_cog_fin$hr_log<-log(df_bais_sr_cog_fin$hrv_win)
+
+df_HC <- df_bais_sr_cog_fin %>% filter(group == "HC")
 
 moderation_model_1 <- lm(CPT_3 ~ asal * hr_log + age + gender, data = df_HC)
 summary(moderation_model_1)
