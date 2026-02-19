@@ -51,13 +51,29 @@ df_bais_demo <- df_bais_demo %>%
     )
   )
 
+df_age <- df_age %>%
+  mutate(
+    race = case_when(
+      race___0 == 1 ~ "Unknown",
+      race___1 == 1 ~ "American Indian or Alaskan Native",
+      race___2 == 1 ~ "Asian",
+      race___3 == 1 ~ "Black or African American",
+      race___4 == 1 ~ "Native Hawaiian or Pacific Islander",
+      race___5 == 1 ~ "White",
+      race___6 == 1 ~ "Middle Eastern/ Northern African",
+      race___1 == 1 ~ "Multiracial or More than one race",
+      race___1 == 1 ~ "Other",
+      TRUE ~ NA_character_  # if neither male nor female
+    )
+  )
+
 df_bais_demo$cpz_total
 
 bais_demo_select<-select(df_bais_demo,c("id","gender_num","cpz_total"))
 
 colnames(bais_demo_select)<-c("sub_ID","gender","cpz_total")
 
-df_age<-select(df_age,c("sub_ID","age"))
+df_age<-select(df_age,c("sub_ID","age","race"))
 
 bais_demo_fin<-left_join(bais_demo_select,df_age,by="sub_ID")
 
@@ -102,6 +118,38 @@ df_fin %>%
   filter(group %in% c("PSY", "HC")) %>%
   distinct(sub_ID, group) %>%
   count(group)
+
+#Compute Group Differences for Table 1
+
+#Gender
+group_gender<-table(df_fin$group, df_fin$gender)
+
+gender_chi_test<-chisq.test(group_gender)
+print(gender_chi_test)
+
+#Race
+group_race<-table(df_fin$race,df_fin$group)
+
+print(group_race)
+
+race_fisher_test<-fisher.test(group_race)
+
+summary(race_fisher_test)
+
+#Age
+
+tapply(df_fin$age, df_fin$group, mean, na.rm = TRUE)
+tapply(df_fin$age, df_fin$group, sd, na.rm = TRUE)
+
+t.test(age~group,df_fin)
+
+#CPZ
+
+tapply(df_fin$cpz_total, df_fin$group, mean, na.rm = TRUE)
+tapply(df_fin$cpz_total, df_fin$group, sd, na.rm = TRUE)
+
+t.test(cpz_total~group,df_fin)
+
 
 #Compare HRV
 
@@ -308,6 +356,33 @@ df_bais_sr_cog_fin$global_sr <- rowMeans(df_bais_sr_cog_fin[, c("asal", "psal", 
 df_bais_sr_cog_fin$CPT_3<-as.numeric(df_bais_sr_cog_fin$CPT_3)
 
 df_bais_sr_cog_fin<-df_bais_sr_cog_fin %>% filter(final_QA == "good")
+
+#Gender
+group_gender<-table(df_bais_sr_cog_fin$group, df_bais_sr_cog_fin$gender)
+#print(group_gender)
+
+gender_chi_test<-chisq.test(group_gender)
+print(gender_chi_test)
+
+#Race
+group_race<-table(df_bais_sr_cog_fin$race,df_bais_sr_cog_fin$group)
+#print(group_race)
+
+race_fisher_test<-fisher.test(group_race)
+
+print(race_fisher_test)
+
+#Age
+
+tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, mean, na.rm = TRUE)
+tapply(df_bais_sr_cog_fin$age, df_bais_sr_cog_fin$group, sd, na.rm = TRUE)
+
+t.test(age~group,df_bais_sr_cog_fin)
+
+
+#CPZ equivlants
+tapply(df_bais_sr_cog_fin$cpz_total, df_bais_sr_cog_fin$group, mean, na.rm = TRUE)
+tapply(df_bais_sr_cog_fin$cpz_total, df_bais_sr_cog_fin$group, sd, na.rm = TRUE)
 
 
 #Statistical test of behavior measure across group
