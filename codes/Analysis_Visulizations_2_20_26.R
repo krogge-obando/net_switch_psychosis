@@ -11,14 +11,14 @@ library(FDRestimation)
 library(interactions)
 
 #add paths to datasets to BAIS and HW_TMS datasets
-df_bais<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/BAIS_check_qa_fin_11_18_25_recheck.csv")
-df_bais_sr<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/BAIS_net_sr_results.csv")
-df_age<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/BAISStudy-Inclusionenrollmentr_DATA_2025-11-11_2048_FIN.csv")
-df_bais_demo<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/BAISStudy-DemographicImagingSu_DATA_fin.csv")
-bais_beh<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/BAISStudy-CognitiveClinicalAnd_DATA_2025-11-05_1544.csv")
+df_bais<-read.csv("BAIS_check_qa_fin_11_18_25_recheck.csv")
+df_bais_sr<-read.csv("BAIS_net_sr_results.csv")
+df_age<-read.csv("BAISStudy-Inclusionenrollmentr_DATA_2025-11-11_2048_FIN.csv")
+df_bais_demo<-read.csv("BAISStudy-DemographicImagingSu_DATA_fin.csv")
+bais_beh<-read.csv("BAISStudy-CognitiveClinicalAnd_DATA_2025-11-05_1544.csv")
 
-hw_tms_beh<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/K23_Behavioral_Kim.csv")
-df_hw_tms_fin<-read.csv("/Users/roggeokk/Desktop/Projects/sr-psychosis/data/HW_TMS_net_sr_hrv_qa_master_11_18_25.csv")
+hw_tms_beh<-read.csv("K23_Behavioral_Kim.csv")
+df_hw_tms_fin<-read.csv("HW_TMS_net_sr_hrv_qa_master_11_18_25.csv")
 
 # Prepare both datasets
 df_bais_fin<-left_join(df_bais,df_bais_sr,by="scan_ID")
