@@ -187,9 +187,12 @@ TukeyHSD(age_model)
 tapply(df_unique$cpz_total, df_unique$group, mean, na.rm = TRUE)
 tapply(df_unique$cpz_total, df_unique$group, sd, na.rm = TRUE)
 
-cpz_model <- aov(cpz_total ~ group, data = df_unique)
-summary(cpz_model)
-TukeyHSD(cpz_model)
+df_no_hc <- df_unique %>%
+  filter(group != "HC")
+
+cpz_model <- t.test(cpz_total ~ group, data = df_no_hc)
+print(cpz_model)
+
 
 #Nicotine Usage
 
