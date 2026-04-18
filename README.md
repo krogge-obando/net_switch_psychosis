@@ -1,6 +1,6 @@
-# 🧠 Network Switching in Psychosis Project
+# 🧠 Network Switching in Schizophrenia Specturm Disorder Project
 
-Hello, this repo will store the codes needed to reproduce the analysis in the paper, "Heart Rate Moderation of Network Switching–Cognition Relationships Is Not Preserved in Psychosis"
+Hello, this repo will store the codes needed to reproduce the analysis in the pre print paper in review, ["Disrupted Coupling of Heart Rate–Dependent Brain Network Switching and Attentional Task Performance in Schizophrenia Spectrum Disorders"](https://www.medrxiv.org/content/10.64898/2026.04.06.26350241v2)
 
 ## ⭐ Highlights
 This repo provideds codes that will:
