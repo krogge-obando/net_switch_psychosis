@@ -1,4 +1,4 @@
-#This code will compute the entire analysis for sr-psychosis manuscript
+#This code will compute the entire analysis for sr-SSD manuscript
 
 #Author : Kim Kundert-Obando
 
